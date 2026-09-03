@@ -1,107 +1,56 @@
-# Resume Generator — Design Patterns Final Project
+# Resume Generator
 
-Цей проєкт демонструє генерацію HTML-резюме з файлу `resume.json`, використовуючи 5 класичних патернів проектування: **Facade**, **Template Method**, **Factory Method**, **Composite**, **Decorator**.
+**A TypeScript interface that turns structured JSON data into an extensible HTML resume.**
 
-## 🔧 Як запустити
-****
-1. Встанови залежності:
+The project demonstrates how familiar design patterns can support a UI that is easier to extend, reason about and maintain.
 
-   ```
-   npm install
-   ```
+## My role
 
-2. Запусти у режимі розробки:
+Design Engineer — interface architecture, TypeScript implementation and documentation.
 
-   ```
-   npm run dev
-   ```
+## Product idea
 
-3. Відкрий браузер і перейдіть на [http://localhost:5173](http://localhost:5173)
+Resume content lives in `resume.json`. The application validates and maps that data, creates the appropriate visual blocks and renders a complete page. New content types can be introduced without rewriting the rendering flow.
 
-> ⚠️ Переконайся, що файл `resume.json` знаходиться в корені проєкту або у `public/`.
+## Architecture
 
----
+| Pattern | Responsibility |
+| --- | --- |
+| Facade | Provides one entry point for loading, processing and rendering the page. |
+| Template Method | Defines the shared validate → map → render sequence. |
+| Factory Method | Creates the correct interface block for each content type. |
+| Composite | Lets experience entries contain nested project blocks. |
+| Decorator | Adds recent-project highlighting without changing the base block. |
 
-## 🧩 Реалізація патернів
+## Why this structure
 
-| Патерн              | Файл/Клас                        | Опис реалізації                                                                 |
-|---------------------|----------------------------------|----------------------------------------------------------------------------------|
-| **Facade**          | `ResumePage.ts`                  | Метод `init()` приховує складність завантаження, обробки та рендерингу          |
-| **Template Method** | `AbstractImporter.ts`, `ResumeImporter.ts` | Базовий алгоритм: `validate()` → `map()` → `render()`                  |
-| **Factory Method**  | `BlockFactory.ts`                | Метод `createBlock(type, model)` створює відповідний блок                       |
-| **Composite**       | `ExperienceBlock.ts` + `ProjectBlock.ts` | Один досвід містить кілька проєктів, які рендеряться рекурсивно         |
-| **Decorator**       | `HighlightDecorator.ts`          | Підсвічує проєкти з `isRecent: true`, додаючи CSS-клас `.highlight`            |
+- Separates resume data from visual presentation.
+- Keeps the rendering flow readable as new sections are added.
+- Makes individual blocks easier to test and replace.
+- Demonstrates product-facing architecture rather than isolated pattern examples.
 
----
+## Stack
 
-## ➕ Як додати новий блок (наприклад, `Certificates`)
+TypeScript · Vite · HTML · CSS
 
-1. **Створи новий блок** `CertificatesBlock.ts` у `src/blocks`:
+## Run locally
 
-   ```
-   import { IBlock } from './BlockFactory';
+```bash
+npm install
+npm run dev
+```
 
-   export class CertificatesBlock implements IBlock {
-     constructor(private data: any[]) {}
+Then open the local URL shown by Vite. To adapt the output, edit `resume.json` and add or update blocks in `src/`.
 
-     render(): HTMLElement {
-       const section = document.createElement('section');
-       section.innerHTML = `<h2>Certificates</h2>`;
-       this.data.forEach(cert => {
-         const div = document.createElement('div');
-         div.textContent = `${cert.title} — ${cert.issuer} (${cert.year})`;
-         section.appendChild(div);
-       });
-       return section;
-     }
-   }
-   ```
+## Extending the generator
 
-2. **Онови тип `BlockType` у `BlockFactory.ts`:**
+To add a section such as Certificates:
 
-   ```
-   export type BlockType = 'header' | 'summary' | 'experience' | 'education' | 'skills' | 'certificates';
-   ```
+1. Create a new block implementing the common block interface.
+2. Add the new type to the block union.
+3. Register it in the factory.
+4. Extend the resume model and JSON data.
+5. Add the type to the importer’s render sequence.
 
-3. **Імпортуй та додай у `createBlock()`:**
+The outcome is a small but complete example of applying software architecture to a real interface-generation problem.
 
-   ```
-   case 'certificates':
-     return new CertificatesBlock(model.certificates);
-   ```
-
-4. **Онови `resume.json`:**
-
-   ```
-   "certificates": [
-     {
-       "title": "Advanced React",
-       "issuer": "Meta",
-       "year": "2023"
-     }
-   ]
-   ```
-
-5. **Онови `ResumeModel.ts`:**
-
-   ```
-   export interface ResumeModel {
-     ...
-     certificates?: any[];
-   }
-   ```
-
-6. **Додай тип `'certificates'` у масив `blockTypes` у `ResumeImporter.render()`**
-
----
-
-## ✅ Вимоги виконано
-
-- [x] П’ять патернів проектування реалізовано
-- [x] Резюме генерується з `resume.json`
-- [x] Підсвітка `isRecent` реалізована через декоратор
-- [x] Блоки легко розширювані через Factory Method
-
----
-
-👨‍💻 Розроблено як фінальний проєкт до курсу **"Design Patterns"**
